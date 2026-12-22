@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>薪水小偷｜薪水計算器</title>
+<style>
+:root{--bg:#f3f6fb;--card:#fff;--ink:#17243a;--muted:#68758b;--line:#e4eaf2;--blue:#2457d6;--green:#16845b;--red:#c44b4b}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);font-family:system-ui,-apple-system,"Noto Sans TC",sans-serif;color:var(--ink)}
+header{background:linear-gradient(120deg,#172d52,#2457a8);color:white;padding:28px 20px 34px}
+.wrap{max-width:980px;margin:auto;padding:0 16px}h1{font-size:26px;margin:0 0 6px}.sub{opacity:.82;font-size:14px}
+main{max-width:980px;margin:-16px auto 40px;padding:0 16px}
+.summary{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:16px}
+.metric,.panel{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;box-shadow:0 5px 18px #1b35500a}
+.metric small{display:block;color:var(--muted);font-size:13px}.metric strong{display:block;font-size:25px;margin-top:7px;font-variant-numeric:tabular-nums}
+.metric.net{background:#eaf7f1;border-color:#d2eddf}.metric.net strong{color:var(--green)}
+.columns{display:grid;grid-template-columns:1fr 1fr;gap:16px}.panel h2{font-size:17px;margin:0 0 14px}
+.field{display:grid;grid-template-columns:1fr 150px;align-items:center;gap:10px;margin:12px 0}
+label{font-size:14px;color:#35445b}.field input{width:100%;padding:10px 11px;border:1px solid #d7dfeb;border-radius:9px;font-size:15px;text-align:right;color:var(--ink);background:#fff}
+.field input:focus{outline:2px solid #b9ccff;border-color:var(--blue)}
+.section{font-size:12px;color:var(--muted);font-weight:700;letter-spacing:.05em;margin:18px 0 4px}
+.resultrow{display:flex;justify-content:space-between;padding:11px 0;border-bottom:1px solid var(--line);font-size:14px}.resultrow:last-child{border:0}
+.resultrow b{font-variant-numeric:tabular-nums}.total{font-size:17px;font-weight:800;padding-top:15px}
+.note{font-size:12px;line-height:1.65;color:var(--muted);margin-top:14px}
+.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:15px}button{border:0;border-radius:10px;padding:10px 14px;font-weight:650;cursor:pointer;background:var(--blue);color:white}button.secondary{background:#e9eef8;color:#29415f}
+@media(max-width:700px){.summary{grid-template-columns:1fr}.columns{grid-template-columns:1fr}.field{grid-template-columns:1fr 132px}.metric strong{font-size:23px}}
+</style>
+</head>
+<body>
+<header><div class="wrap"><h1>薪水小偷</h1><div class="sub">輸入薪資、加班與扣款，快速估算本月實領金額</div></div></header>
+<main>
+  <section class="summary">
+    <div class="metric"><small>本月應發薪資</small><strong id="grossTop">$0</strong></div>
+    <div class="metric"><small>本月扣款合計</small><strong id="deductTop">$0</strong></div>
+    <div class="metric net"><small>預估實領薪資</small><strong id="netTop">$0</strong></div>
+  </section>
+  <div class="columns">
+    <section class="panel">
+      <h2>收入設定</h2>
+      <div class="field"><label for="base">月薪／底薪（元）</label><input id="base" type="number" min="0" value="50000"></div>
+      <div class="field"><label for="allowance">固定津貼（元）</label><input id="allowance" type="number" min="0" value="0"></div>
+      <div class="field"><label for="bonus">本月獎金／其他收入（元）</label><input id="bonus" type="number" min="0" value="0"></div>
+      <div class="section">加班費估算</div>
+      <div class="field"><label for="hours">加班時數（小時）</label><input id="hours" type="number" min="0" step="0.5" value="0"></div>
+      <div class="field"><label for="hourBase">加班計算時薪（元）</label><input id="hourBase" type="number" min="0" value="175"></div>
+      <div class="field"><label for="multiplier">加班倍率</label><input id="multiplier" type="number" min="0" step="0.01" value="1.34"></div>
+      <div class="note">加班費以「加班時數 × 計算時薪 × 倍率」估算。不同加班時段、休息日及國定假日的法定計算方式可能不同，請依實際適用規則調整倍率或分開計算。</div>
+    </section>
+    <section class="panel">
+      <h2>扣款設定</h2>
+      <div class="field"><label for="labor">勞保／就保自付額（元）</label><input id="labor" type="number" min="0" value="0"></div>
+      <div class="field"><label for="health">健保自付額（元）</label><input id="health" type="number" min="0" value="0"></div>
+      <div class="field"><label for="tax">所得稅／預扣稅額（元）</label><input id="tax" type="number" min="0" value="0"></div>
+      <div class="field"><label for="other">其他扣款（元）</label><input id="other" type="number" min="0" value="0"></div>
+      <div class="section">計算結果</div>
+      <div class="resultrow"><span>底薪＋固定津貼</span><b id="regular">$0</b></div>
+      <div class="resultrow"><span>加班費</span><b id="overtime">$0</b></div>
+      <div class="resultrow"><span>獎金／其他收入</span><b id="bonusOut">$0</b></div>
+      <div class="resultrow total"><span>預估實領</span><b id="netOut">$0</b></div>
+      <div class="actions"><button onclick="window.print()">列印／另存 PDF</button><button class="secondary" id="reset">恢復預設值</button></div>
+    </section>
+  </div>
+  <p class="note">提醒：這是個人試算工具，不是正式薪資單或法律／稅務計算。勞健保、所得稅、加班費及請假扣薪請以公司薪資明細、投保級距與適用法規為準。資料只保存在目前瀏覽器，不會傳送到任何伺服器。</p>
+</main>
+<script>
+const ids=['base','allowance','bonus','hours','hourBase','multiplier','labor','health','tax','other'];
+const $=id=>document.getElementById(id);
+const money=n=>new Intl.NumberFormat('zh-TW',{style:'currency',currency:'TWD',maximumFractionDigits:0}).format(Math.round(n||0));
+function calc(){
+ const v=Object.fromEntries(ids.map(id=>[id,Math.max(0,Number($(id).value)||0)]));
+ const regular=v.base+v.allowance, overtime=v.hours*v.hourBase*v.multiplier;
+ const gross=regular+overtime+v.bonus, deduct=v.labor+v.health+v.tax+v.other, net=gross-deduct;
+ $('grossTop').textContent=money(gross);$('deductTop').textContent=money(deduct);$('netTop').textContent=money(net);
+ $('regular').textContent=money(regular);$('overtime').textContent=money(overtime);$('bonusOut').textContent=money(v.bonus);$('netOut').textContent=money(net);
+ localStorage.setItem('salaryCalc',JSON.stringify(v));
+}
+ids.forEach(id=>$(id).addEventListener('input',calc));
+$('reset').addEventListener('click',()=>{const defaults={base:50000,allowance:0,bonus:0,hours:0,hourBase:175,multiplier:1.34,labor:0,health:0,tax:0,other:0};Object.entries(defaults).forEach(([k,v])=>$(k).value=v);calc()});
+try{const saved=JSON.parse(localStorage.getItem('salaryCalc')||'null');if(saved)ids.forEach(id=>{if(saved[id]!==undefined)$(id).value=saved[id]})}catch(e){}
+calc();
+</script>
+</body></html>
